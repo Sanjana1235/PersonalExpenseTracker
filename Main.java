@@ -79,7 +79,7 @@ public class Main {
                }
             }
 
-            Expense expense = new Expense(store, amountSpent, type, date);
+            Expense expense = new Expense(0, store, amountSpent, type, date);
             manager.addExpense(expense);
             manager.addExpenseToDatabase(expense);
             System.out.println("Expense added!");
@@ -146,9 +146,10 @@ public class Main {
                }
             }
             
+            Expense expenseToDelete = manager.getExpenses().get(index - 1);
 
             if(manager.deleteExpense(index - 1)){
-               manager.deleteExpenseFromDatabase(index - 1);
+               manager.deleteExpenseFromDatabase(expenseToDelete.getID());
                System.out.println("Expense deleted!");
             } else {
                System.out.println("Invalid expense number!");
@@ -203,7 +204,7 @@ public class Main {
 
             if(manager.editExpense(index - 1, store, amountSpent, type, date)){
                Expense editedExpense = manager.getExpenses().get(index - 1);
-               manager.updateExpenseInDatabase(index - 1, editedExpense);
+               manager.updateExpenseInDatabase(editedExpense.getID(), editedExpense);
                System.out.println("Expense replaced!");
             } else {
                System.out.println("Invalid expense number!");

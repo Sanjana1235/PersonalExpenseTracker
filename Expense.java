@@ -6,12 +6,22 @@ public class Expense {
     private double amountSpent;
     private ExpenseType type;
     private LocalDate date;
+    private int id;
 
-    public Expense(String store, double amountSpent, ExpenseType type, LocalDate date ){
+    public Expense(int id, String store, double amountSpent, ExpenseType type, LocalDate date ){
+        this.id = id;
         this.store = store;
         this.amountSpent = amountSpent;
         this.type = type;
         this.date = date;
+    }
+
+    public int getID(){
+        return id;
+    }
+
+    public void setID(int id){
+        this.id = id;
     }
 
     public String getStore(){

@@ -38,3 +38,7 @@ A Java-based personal finance tracker that uses SQLite for data storage and Pyth
 This project helped me practice object-oriented programming, CRUD operations, 
 SQL/database integration, JDBC, data analysis with pandas, data visualization, 
 and Git/GitHub version control.
+
+### Spending Analysis
+
+![Spending by Category](spending_by_category.png)

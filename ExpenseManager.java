@@ -118,11 +118,11 @@ public class ExpenseManager {
     }
 
     public boolean editExpense(int index, String store, double amountSpent, ExpenseType type, LocalDate date){
-       if(index < 0 || index >= expenses.size()){
-            return false;
-       } 
-       Expense newExpense = new Expense(store, amountSpent, type, date);
-       expenses.set(index, newExpense);
+       Expense oldExpense = expenses.get(index);
+       Expense updatedExpense = new Expense(
+            oldExpense.getID(), store, amountSpent, type, date
+       );
+       expenses.set(index, updatedExpense);
        return true;
     }
 
@@ -149,7 +149,7 @@ public class ExpenseManager {
                 double amount = Double.parseDouble(parts[1]);
                 ExpenseType type = ExpenseType.valueOf(parts[2]);
                 LocalDate date = LocalDate.parse(parts[3]);
-                Expense expense = new Expense(store, amount, type, date);
+                Expense expense = new Expense(0, store, amount, type, date);
                 expenses.add(expense);
             }
             fileScan.close();
@@ -190,7 +190,7 @@ public class ExpenseManager {
         return connection;
 
     } catch (SQLException e) {
-        System.out.println("Database connection failed.");
+        System.out.println("Database connection failed." + e.getMessage());
         return null;
     }
 }
@@ -208,10 +208,16 @@ public class ExpenseManager {
             statement.setString(4, expense.getDate().toString());
 
             statement.executeUpdate();
+            try (Statement idStatement = connection.createStatement();
+                 ResultSet result = idStatement.executeQuery("SELECT last_insert_rowid()")) {
+                if (result.next()) {
+                    expense.setID(result.getInt(1));
+                }
+            }
 
         } catch (SQLException e) {
-            System.out.println("Error adding expense to database");
-        }
+            System.out.println("Error adding expense to database: " + e.getMessage());
+        }   
     }
 
     public void loadExpensesFromDatabase() {
@@ -225,12 +231,13 @@ public class ExpenseManager {
             expenses.clear();
 
             while (results.next()) {
+                int id = results.getInt("id");
                 String store = results.getString("store");
                 double amount = results.getDouble("amount");
                 ExpenseType type = ExpenseType.valueOf(results.getString("type"));
                 LocalDate date = LocalDate.parse(results.getString("date"));
 
-                expenses.add(new Expense(store, amount, type, date));
+                expenses.add(new Expense(id, store, amount, type, date));
             }
 
 
@@ -239,7 +246,7 @@ public class ExpenseManager {
         }
     }
 
-    public void updateExpenseInDatabase(int index, Expense expense) {
+    public void updateExpenseInDatabase(int id, Expense expense) {
 
         String sql = "UPDATE expenses SET store = ?, amount = ?, type = ?, date = ? " +
                     "WHERE id = ?";
@@ -251,7 +258,7 @@ public class ExpenseManager {
             statement.setDouble(2, expense.getAmountSpent());
             statement.setString(3, expense.getType().toString());
             statement.setString(4, expense.getDate().toString());
-            statement.setInt(5, index + 1);
+            statement.setInt(5, id);
 
             statement.executeUpdate();
 
@@ -260,14 +267,14 @@ public class ExpenseManager {
         }
     }
 
-    public void deleteExpenseFromDatabase(int index) {
+    public void deleteExpenseFromDatabase(int id) {
 
         String sql = "DELETE FROM expenses WHERE id = ?";
 
         try (Connection connection = DriverManager.getConnection("jdbc:sqlite:expenses.db");
             PreparedStatement statement = connection.prepareStatement(sql)){
 
-            statement.setInt(1, index + 1);
+            statement.setInt(1, id);
 
             statement.executeUpdate();
 
